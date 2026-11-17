@@ -16,7 +16,6 @@ namespace ObjectOrientedPractics.Model.Discounts
         /// <summary>Возвращает действующий процент скидки от 1 до 10.</summary>
         public int Percent { get; private set; } = 1;
 
-        /// <inheritdoc/>
         public string Info => $"Процентная «{Category}» - {Percent}%";
 
         /// <summary>Создаёт скидку на выбранную категорию.</summary>
@@ -26,19 +25,16 @@ namespace ObjectOrientedPractics.Model.Discounts
             Category = category;
         }
 
-        /// <inheritdoc/>
         public double Calculate(List<Item> items)
         {
             return GetCategoryAmount(items) * Percent / 100.0;
         }
 
-        /// <inheritdoc/>
         public double Apply(List<Item> items)
         {
             return Calculate(items);
         }
 
-        /// <inheritdoc/>
         public void Update(List<Item> items)
         {
             PurchasedAmount += GetCategoryAmount(items);
