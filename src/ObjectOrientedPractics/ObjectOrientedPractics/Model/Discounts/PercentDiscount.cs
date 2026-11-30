@@ -1,11 +1,11 @@
-using ObjectOrientedPractics.Model.Enums;
+﻿using ObjectOrientedPractics.Model.Enums;
 
 namespace ObjectOrientedPractics.Model.Discounts
 {
     /// <summary>
     /// Накопительная процентная скидка на одну категорию товаров.
     /// </summary>
-    public class PercentDiscount : IDiscount
+    public class PercentDiscount : IDiscount, IComparable<PercentDiscount>
     {
         /// <summary>Возвращает категорию, на которую действует скидка.</summary>
         public Category Category { get; }
@@ -48,5 +48,16 @@ namespace ObjectOrientedPractics.Model.Discounts
         {
             return items.Where(item => item.Category == Category).Sum(item => item.Cost);
         }
+
+        /// <summary>
+        /// Сравнивает скидки по проценту. Любая скидка больше null.
+        /// </summary>
+        /// <param name="other">Скидка для сравнения.</param>
+        /// <returns>Отрицательное число, ноль или положительное число.</returns>
+        public int CompareTo(PercentDiscount? other)
+        {
+            return other == null ? 1 : Percent.CompareTo(other.Percent);
+        }
+
     }
 }
