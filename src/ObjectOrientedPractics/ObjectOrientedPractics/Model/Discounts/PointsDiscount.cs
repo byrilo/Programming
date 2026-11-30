@@ -1,9 +1,9 @@
-namespace ObjectOrientedPractics.Model.Discounts
+﻿namespace ObjectOrientedPractics.Model.Discounts
 {
     /// <summary>
     /// Накопительная скидка. Один балл равен одному рублю.
     /// </summary>
-    public class PointsDiscount : IDiscount
+    public class PointsDiscount : IDiscount, IComparable<PointsDiscount>
     {
         /// <summary>Возвращает количество накопленных баллов.</summary>
         public int Points { get; private set; }
@@ -28,5 +28,16 @@ namespace ObjectOrientedPractics.Model.Discounts
             double amount = items.Sum(item => item.Cost);
             Points += (int)Math.Ceiling(amount * 0.10);
         }
+
+        /// <summary>
+        /// Сравнивает скидки по количеству баллов. Любая скидка больше null.
+        /// </summary>
+        /// <param name="other">Скидка для сравнения.</param>
+        /// <returns>Отрицательное число, ноль или положительное число.</returns>
+        public int CompareTo(PointsDiscount? other)
+        {
+            return other == null ? 1 : Points.CompareTo(other.Points);
+        }
+
     }
 }
