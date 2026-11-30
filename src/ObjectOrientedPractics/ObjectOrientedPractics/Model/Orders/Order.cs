@@ -1,4 +1,4 @@
-using ObjectOrientedPractics.Model.Enums;
+﻿using ObjectOrientedPractics.Model.Enums;
 using ObjectOrientedPractics.Services;
 
 namespace ObjectOrientedPractics.Model.Orders
@@ -6,7 +6,7 @@ namespace ObjectOrientedPractics.Model.Orders
     /// <summary>
     /// Заказ покупателя.
     /// </summary>
-    public class Order
+    public class Order : IEquatable<Order>
     {
         /// <summary>
         /// Уникальный идентификатор заказа.
@@ -122,5 +122,28 @@ namespace ObjectOrientedPractics.Model.Orders
             Items = new List<Item>(items);
             Status = OrderStatus.New;
         }
+
+        /// <summary>
+        /// Сравнивает заказы по уникальному идентификатору.
+        /// </summary>
+        /// <param name="other">Заказ для сравнения.</param>
+        /// <returns>Истина, если идентификаторы совпадают.</returns>
+        public bool Equals(Order? other)
+        {
+            return other != null && Id == other.Id;
+        }
+
+        /// <inheritdoc />
+        public override bool Equals(object? obj)
+        {
+            return obj is Order other && Equals(other);
+        }
+
+        /// <inheritdoc />
+        public override int GetHashCode()
+        {
+            return Id.GetHashCode();
+        }
+
     }
 }
