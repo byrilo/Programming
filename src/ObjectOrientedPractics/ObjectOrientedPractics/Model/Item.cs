@@ -1,4 +1,4 @@
-using ObjectOrientedPractics.Model.Enums;
+﻿using ObjectOrientedPractics.Model.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +11,7 @@ namespace ObjectOrientedPractics.Model
     /// <summary>
     /// Товар
     /// </summary>
-    public class Item
+    public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
     {
         /// <summary>
         /// Уникальный идентификатор товара.
@@ -111,5 +111,48 @@ namespace ObjectOrientedPractics.Model
         {
             return Name;
         }
+
+        /// <summary>
+        /// Создаёт копию товара с новым идентификатором.
+        /// </summary>
+        /// <returns>Новый товар с теми же данными.</returns>
+        public object Clone()
+        {
+            return new Item(Name, Info, Cost, Category);
+        }
+
+        /// <summary>
+        /// Сравнивает данные товаров без учёта идентификатора.
+        /// </summary>
+        /// <param name="other">Товар для сравнения.</param>
+        /// <returns>Истина, если данные товаров совпадают.</returns>
+        public bool Equals(Item? other)
+        {
+            return other != null && Name == other.Name && Info == other.Info
+                && Cost.Equals(other.Cost) && Category == other.Category;
+        }
+
+        /// <inheritdoc />
+        public override bool Equals(object? obj)
+        {
+            return obj is Item other && Equals(other);
+        }
+
+        /// <inheritdoc />
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name, Info, Cost, Category);
+        }
+
+        /// <summary>
+        /// Сравнивает товары по стоимости. Любой товар больше null.
+        /// </summary>
+        /// <param name="other">Товар для сравнения.</param>
+        /// <returns>Отрицательное число, ноль или положительное число.</returns>
+        public int CompareTo(Item? other)
+        {
+            return other == null ? 1 : Cost.CompareTo(other.Cost);
+        }
+
     }
 }

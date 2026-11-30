@@ -7,7 +7,7 @@ using ObjectOrientedPractics.Services;
 
 namespace ObjectOrientedPractics.Model
 {
-    public class Address
+    public class Address : ICloneable, IEquatable<Address>
     {
         /// <summary>
         /// Индекс получателя.
@@ -138,5 +138,39 @@ namespace ObjectOrientedPractics.Model
             Building = building;
             Apartment = apartment;
         }
+
+        /// <summary>
+        /// Создаёт независимую копию адреса, включая незаполненный адрес.
+        /// </summary>
+        /// <returns>Копия адреса.</returns>
+        public object Clone()
+        {
+            return MemberwiseClone();
+        }
+
+        /// <summary>
+        /// Сравнивает все составляющие адресов с учётом регистра строк.
+        /// </summary>
+        /// <param name="other">Адрес для сравнения.</param>
+        /// <returns>Истина, если все составляющие совпадают.</returns>
+        public bool Equals(Address? other)
+        {
+            return other != null && Index == other.Index && Country == other.Country
+                && City == other.City && Street == other.Street
+                && Building == other.Building && Apartment == other.Apartment;
+        }
+
+        /// <inheritdoc />
+        public override bool Equals(object? obj)
+        {
+            return obj is Address other && Equals(other);
+        }
+
+        /// <inheritdoc />
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Index, Country, City, Street, Building, Apartment);
+        }
+
     }
 }

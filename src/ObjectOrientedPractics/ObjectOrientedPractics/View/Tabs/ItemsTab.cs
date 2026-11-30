@@ -1,4 +1,4 @@
-using ObjectOrientedPractics.Model.Enums;
+﻿using ObjectOrientedPractics.Model.Enums;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -68,7 +68,7 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             var item = new Item("Item", "", 0, Category.Other);
             _bindingItems.Add(item);
-            _itemsListBox.SelectedItem = item;
+            _itemsListBox.SelectedIndex = _bindingItems.Count - 1;
         }
         /// <summary>
         /// Обрабатывает нажатие кнопки удаления товара
@@ -77,9 +77,10 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _removeButton_Click(object sender, EventArgs e)
         {
-            if (_itemsListBox.SelectedItem is Item selectedItem)
+            if (_itemsListBox.SelectedIndex >= 0)
             {
-                _bindingItems.Remove(selectedItem);
+                // Удаляем выбранную строку, даже если данные товаров совпадают.
+                _bindingItems.RemoveAt(_itemsListBox.SelectedIndex);
             }
         }
         /// <summary>
@@ -185,7 +186,7 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             var item = ItemFactory.GetRandomItem();
             _bindingItems.Add(item);
-            _itemsListBox.SelectedItem = item;
+            _itemsListBox.SelectedIndex = _bindingItems.Count - 1;
         }
         /// <summary>
         /// Проверка выбранной категории товара и присвоение её выбранному товару.

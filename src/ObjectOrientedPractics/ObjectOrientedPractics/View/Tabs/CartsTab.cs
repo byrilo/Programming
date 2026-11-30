@@ -1,4 +1,4 @@
-using ObjectOrientedPractics.Model.Orders;
+﻿using ObjectOrientedPractics.Model.Orders;
 using ObjectOrientedPractics.Model;
 
 namespace ObjectOrientedPractics.View.Tabs
@@ -121,9 +121,10 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _removeItemButton_Click(object sender, EventArgs e)
         {
-            if (CurrentCustomer != null && _cartListBox.SelectedItem is Item selectedItem)
+            if (CurrentCustomer != null && _cartListBox.SelectedIndex >= 0)
             {
-                CurrentCustomer.Cart.Items.Remove(selectedItem);
+                // Равные по данным товары могут быть разными объектами.
+                CurrentCustomer.Cart.Items.RemoveAt(_cartListBox.SelectedIndex);
                 UpdateCart();
             }
         }

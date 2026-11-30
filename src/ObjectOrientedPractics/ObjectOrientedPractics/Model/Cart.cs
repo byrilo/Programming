@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ObjectOrientedPractics.Model
 {
-    public class Cart
+    public class Cart : ICloneable
     {
         /// <summary>
         /// Поле для хранения списка товаров в корзине.
@@ -39,6 +39,21 @@ namespace ObjectOrientedPractics.Model
                 return sum;
             }
         }
+
+        /// <summary>
+        /// Создаёт копию корзины с отдельным списком и копиями товаров.
+        /// </summary>
+        /// <returns>Независимая копия корзины.</returns>
+        public object Clone()
+        {
+            var copy = new Cart();
+            foreach (var item in Items)
+            {
+                copy.Items.Add((Item)item.Clone());
+            }
+            return copy;
+        }
+
     }
 }
 
