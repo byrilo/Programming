@@ -155,22 +155,43 @@ namespace ObjectOrientedPractics.Model
         /// <returns>Истина, если все составляющие совпадают.</returns>
         public bool Equals(Address? other)
         {
-            return other != null && Index == other.Index && Country == other.Country
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (object.ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return Index == other.Index && Country == other.Country
                 && City == other.City && Street == other.Street
                 && Building == other.Building && Apartment == other.Apartment;
         }
 
         /// <inheritdoc />
-        public override bool Equals(object? obj)
+        public override bool Equals(object? other)
         {
-            return obj is Address other && Equals(other);
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (other is not Address)
+            {
+                return false;
+            }
+
+            if (object.ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            var otherAddress = (Address)other;
+            return Equals(otherAddress);
         }
 
-        /// <inheritdoc />
-        public override int GetHashCode()
-        {
-            return HashCode.Combine(Index, Country, City, Street, Building, Apartment);
-        }
 
     }
 }
