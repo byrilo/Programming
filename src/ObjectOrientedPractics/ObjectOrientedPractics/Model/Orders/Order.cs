@@ -130,20 +130,41 @@ namespace ObjectOrientedPractics.Model.Orders
         /// <returns>Истина, если идентификаторы совпадают.</returns>
         public bool Equals(Order? other)
         {
-            return other != null && Id == other.Id;
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (object.ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return Id == other.Id;
         }
 
         /// <inheritdoc />
-        public override bool Equals(object? obj)
+        public override bool Equals(object? other)
         {
-            return obj is Order other && Equals(other);
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (other is not Order)
+            {
+                return false;
+            }
+
+            if (object.ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            var otherOrder = (Order)other;
+            return Equals(otherOrder);
         }
 
-        /// <inheritdoc />
-        public override int GetHashCode()
-        {
-            return Id.GetHashCode();
-        }
 
     }
 }
