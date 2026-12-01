@@ -128,20 +128,40 @@ namespace ObjectOrientedPractics.Model
         /// <returns>Истина, если данные товаров совпадают.</returns>
         public bool Equals(Item? other)
         {
-            return other != null && Name == other.Name && Info == other.Info
-                && Cost.Equals(other.Cost) && Category == other.Category;
+            if (other == null)
+            {
+                return false;
+            }
+
+            if (object.ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            return Name == other.Name && Info == other.Info
+                && Cost == other.Cost && Category == other.Category;
         }
 
         /// <inheritdoc />
-        public override bool Equals(object? obj)
+        public override bool Equals(object? other)
         {
-            return obj is Item other && Equals(other);
-        }
+            if (other == null)
+            {
+                return false;
+            }
 
-        /// <inheritdoc />
-        public override int GetHashCode()
-        {
-            return HashCode.Combine(Name, Info, Cost, Category);
+            if (other is not Item)
+            {
+                return false;
+            }
+
+            if (object.ReferenceEquals(this, other))
+            {
+                return true;
+            }
+
+            var otherItem = (Item)other;
+            return Equals(otherItem);
         }
 
         /// <summary>
