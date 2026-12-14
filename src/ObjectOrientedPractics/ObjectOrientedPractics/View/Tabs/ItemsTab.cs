@@ -137,6 +137,7 @@ namespace ObjectOrientedPractics.View.Tabs
             _isUpdatingView = true;
             try
             {
+                _itemsListBox.ClearSelected();
                 _itemsListBox.DataSource = displayedItems;
                 _itemsListBox.SelectedIndex = index;
             }

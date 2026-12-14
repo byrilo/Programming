@@ -251,7 +251,7 @@ namespace ObjectOrientedPractics.View.Tabs
             _itemsButtonsFlowPanel.Margin = new Padding(3, 6, 3, 3);
             _itemsButtonsFlowPanel.Name = "_itemsButtonsFlowPanel";
             _itemsButtonsFlowPanel.Size = new Size(332, 50);
-            _itemsButtonsFlowPanel.TabIndex = 2;
+            _itemsButtonsFlowPanel.TabIndex = 4;
             // 
             // _addButton
             // 
