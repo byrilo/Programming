@@ -45,7 +45,10 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             InitializeComponent();
 
-            RefreshItems(null);
+            _sortComboBox.Items.Add("Name");
+            _sortComboBox.Items.Add("Price ascending");
+            _sortComboBox.Items.Add("Price descending");
+            _sortComboBox.SelectedIndex = 0;
 
             // Заполнение комбобокса категориями товаров.
             foreach (var category in Enum.GetValues(typeof(Category)))
@@ -121,6 +124,14 @@ namespace ObjectOrientedPractics.View.Tabs
             string query = _searchTextBox.Text;
             var displayedItems = DataTools.Filter(_items,
                 item => item.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
+            Func<List<Item>, List<Item>> orderItems = _sortComboBox.SelectedIndex switch
+            {
+                1 => DataTools.SortByCostAscending,
+                2 => DataTools.SortByCostDescending,
+                _ => DataTools.SortByName
+            };
+
+            displayedItems = DataTools.Sort(displayedItems, orderItems);
             int index = displayedItems.FindIndex(item => ReferenceEquals(item, selectedItem));
 
             _isUpdatingView = true;
@@ -138,15 +149,15 @@ namespace ObjectOrientedPractics.View.Tabs
         }
 
         /// <summary>
-        /// Обновляет список при изменении поисковой строки.
+        /// Обновляет список при изменении поиска или порядка сортировки.
         /// </summary>
-        private void _searchTextBox_TextChanged(object? sender, EventArgs e)
+        private void _itemsViewOptions_Changed(object? sender, EventArgs e)
         {
             RefreshItems(_itemsListBox.SelectedItem as Item);
         }
 
         /// <summary>
-        /// Обновляет список после завершения редактирования названия.
+        /// Обновляет список после завершения редактирования названия или цены.
         /// </summary>
         private void _itemTextBox_Validated(object? sender, EventArgs e)
         {
