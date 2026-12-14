@@ -43,6 +43,7 @@ namespace ObjectOrientedPractics.View.Tabs
             _itemsLeftTableLayoutPanel = new TableLayoutPanel();
             _itemsLabel = new Label();
             _itemsListBox = new ListBox();
+            _searchTextBox = new TextBox();
             _itemsButtonsFlowPanel = new FlowLayoutPanel();
             _addButton = new Button();
             _removeButton = new Button();
@@ -186,16 +187,18 @@ namespace ObjectOrientedPractics.View.Tabs
             _itemsLeftTableLayoutPanel.ColumnCount = 1;
             _itemsLeftTableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _itemsLeftTableLayoutPanel.Controls.Add(_itemsLabel, 0, 0);
-            _itemsLeftTableLayoutPanel.Controls.Add(_itemsListBox, 0, 1);
-            _itemsLeftTableLayoutPanel.Controls.Add(_itemsButtonsFlowPanel, 0, 2);
+            _itemsLeftTableLayoutPanel.Controls.Add(_searchTextBox, 0, 1);
+            _itemsLeftTableLayoutPanel.Controls.Add(_itemsListBox, 0, 2);
+            _itemsLeftTableLayoutPanel.Controls.Add(_itemsButtonsFlowPanel, 0, 3);
             _itemsLeftTableLayoutPanel.Dock = DockStyle.Fill;
             _itemsLeftTableLayoutPanel.Location = new Point(15, 15);
             _itemsLeftTableLayoutPanel.Margin = new Padding(3, 3, 12, 3);
             _itemsLeftTableLayoutPanel.Name = "_itemsLeftTableLayoutPanel";
-            _itemsLeftTableLayoutPanel.RowCount = 3;
-            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle());
+            _itemsLeftTableLayoutPanel.RowCount = 4;
+            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle());
+            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _itemsLeftTableLayoutPanel.Size = new Size(338, 609);
             _itemsLeftTableLayoutPanel.TabIndex = 0;
             // 
@@ -211,13 +214,20 @@ namespace ObjectOrientedPractics.View.Tabs
             // 
             // _itemsListBox
             // 
+            _searchTextBox.Dock = DockStyle.Fill;
+            _searchTextBox.Name = "_searchTextBox";
+            _searchTextBox.PlaceholderText = "Search by name";
+            _searchTextBox.TabIndex = 1;
+            _searchTextBox.TextChanged += _searchTextBox_TextChanged;
+            _nameTextBox.Validated += _itemTextBox_Validated;
+
             _itemsListBox.Dock = DockStyle.Fill;
             _itemsListBox.FormattingEnabled = true;
             _itemsListBox.Location = new Point(3, 29);
             _itemsListBox.Margin = new Padding(3, 3, 3, 6);
             _itemsListBox.Name = "_itemsListBox";
             _itemsListBox.Size = new Size(332, 515);
-            _itemsListBox.TabIndex = 1;
+            _itemsListBox.TabIndex = 2;
             _itemsListBox.SelectedIndexChanged += _itemsListBox_SelectedIndexChanged;
             // 
             // _itemsButtonsFlowPanel
@@ -285,6 +295,7 @@ namespace ObjectOrientedPractics.View.Tabs
         private TableLayoutPanel _itemsLeftTableLayoutPanel;
         private Label _itemsLabel;
         private ListBox _itemsListBox;
+        private TextBox _searchTextBox;
         private FlowLayoutPanel _itemsButtonsFlowPanel;
         private Button _addButton;
         private Button _removeButton;
