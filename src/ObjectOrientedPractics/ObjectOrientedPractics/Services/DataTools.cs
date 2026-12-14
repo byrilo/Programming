@@ -43,5 +43,45 @@ namespace ObjectOrientedPractics.Services
         {
             return item.Category == Category.Electronics;
         }
+
+        /// <summary>
+        /// Возвращает список товаров, упорядоченный переданным способом.
+        /// </summary>
+        public static List<Item> Sort(List<Item> items, Func<List<Item>, List<Item>> orderItems)
+        {
+            return orderItems(items);
+        }
+
+        /// <summary>
+        /// Создаёт список товаров в алфавитном порядке.
+        /// </summary>
+        public static List<Item> SortByName(List<Item> items)
+        {
+            var result = new List<Item>(items);
+            result.Sort((first, second) =>
+                StringComparer.CurrentCultureIgnoreCase.Compare(first.Name, second.Name));
+            return result;
+        }
+
+        /// <summary>
+        /// Создаёт список товаров по возрастанию цены.
+        /// </summary>
+        public static List<Item> SortByCostAscending(List<Item> items)
+        {
+            var result = new List<Item>(items);
+            result.Sort((first, second) => first.Cost.CompareTo(second.Cost));
+            return result;
+        }
+
+        /// <summary>
+        /// Создаёт список товаров по убыванию цены.
+        /// </summary>
+        public static List<Item> SortByCostDescending(List<Item> items)
+        {
+            var result = new List<Item>(items);
+            result.Sort((first, second) => second.Cost.CompareTo(first.Cost));
+            return result;
+        }
+
     }
 }
