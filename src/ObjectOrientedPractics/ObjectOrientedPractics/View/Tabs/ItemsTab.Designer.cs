@@ -43,6 +43,8 @@ namespace ObjectOrientedPractics.View.Tabs
             _itemsLeftTableLayoutPanel = new TableLayoutPanel();
             _itemsLabel = new Label();
             _itemsListBox = new ListBox();
+            _searchTextBox = new TextBox();
+            _sortComboBox = new ComboBox();
             _itemsButtonsFlowPanel = new FlowLayoutPanel();
             _addButton = new Button();
             _removeButton = new Button();
@@ -186,16 +188,20 @@ namespace ObjectOrientedPractics.View.Tabs
             _itemsLeftTableLayoutPanel.ColumnCount = 1;
             _itemsLeftTableLayoutPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             _itemsLeftTableLayoutPanel.Controls.Add(_itemsLabel, 0, 0);
-            _itemsLeftTableLayoutPanel.Controls.Add(_itemsListBox, 0, 1);
-            _itemsLeftTableLayoutPanel.Controls.Add(_itemsButtonsFlowPanel, 0, 2);
+            _itemsLeftTableLayoutPanel.Controls.Add(_searchTextBox, 0, 1);
+            _itemsLeftTableLayoutPanel.Controls.Add(_sortComboBox, 0, 2);
+            _itemsLeftTableLayoutPanel.Controls.Add(_itemsListBox, 0, 3);
+            _itemsLeftTableLayoutPanel.Controls.Add(_itemsButtonsFlowPanel, 0, 4);
             _itemsLeftTableLayoutPanel.Dock = DockStyle.Fill;
             _itemsLeftTableLayoutPanel.Location = new Point(15, 15);
             _itemsLeftTableLayoutPanel.Margin = new Padding(3, 3, 12, 3);
             _itemsLeftTableLayoutPanel.Name = "_itemsLeftTableLayoutPanel";
-            _itemsLeftTableLayoutPanel.RowCount = 3;
-            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle());
+            _itemsLeftTableLayoutPanel.RowCount = 5;
+            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle());
+            _itemsLeftTableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _itemsLeftTableLayoutPanel.Size = new Size(338, 609);
             _itemsLeftTableLayoutPanel.TabIndex = 0;
             // 
@@ -211,13 +217,27 @@ namespace ObjectOrientedPractics.View.Tabs
             // 
             // _itemsListBox
             // 
+            _searchTextBox.Dock = DockStyle.Fill;
+            _searchTextBox.Name = "_searchTextBox";
+            _searchTextBox.PlaceholderText = "Search by name";
+            _searchTextBox.TabIndex = 1;
+            _searchTextBox.TextChanged += _itemsViewOptions_Changed;
+            _nameTextBox.Validated += _itemTextBox_Validated;
+
+            _sortComboBox.Dock = DockStyle.Fill;
+            _sortComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            _sortComboBox.Name = "_sortComboBox";
+            _sortComboBox.TabIndex = 2;
+            _sortComboBox.SelectedIndexChanged += _itemsViewOptions_Changed;
+            _costTextBox.Validated += _itemTextBox_Validated;
+
             _itemsListBox.Dock = DockStyle.Fill;
             _itemsListBox.FormattingEnabled = true;
             _itemsListBox.Location = new Point(3, 29);
             _itemsListBox.Margin = new Padding(3, 3, 3, 6);
             _itemsListBox.Name = "_itemsListBox";
             _itemsListBox.Size = new Size(332, 515);
-            _itemsListBox.TabIndex = 1;
+            _itemsListBox.TabIndex = 3;
             _itemsListBox.SelectedIndexChanged += _itemsListBox_SelectedIndexChanged;
             // 
             // _itemsButtonsFlowPanel
@@ -231,7 +251,7 @@ namespace ObjectOrientedPractics.View.Tabs
             _itemsButtonsFlowPanel.Margin = new Padding(3, 6, 3, 3);
             _itemsButtonsFlowPanel.Name = "_itemsButtonsFlowPanel";
             _itemsButtonsFlowPanel.Size = new Size(332, 50);
-            _itemsButtonsFlowPanel.TabIndex = 2;
+            _itemsButtonsFlowPanel.TabIndex = 4;
             // 
             // _addButton
             // 
@@ -285,6 +305,8 @@ namespace ObjectOrientedPractics.View.Tabs
         private TableLayoutPanel _itemsLeftTableLayoutPanel;
         private Label _itemsLabel;
         private ListBox _itemsListBox;
+        private TextBox _searchTextBox;
+        private ComboBox _sortComboBox;
         private FlowLayoutPanel _itemsButtonsFlowPanel;
         private Button _addButton;
         private Button _removeButton;

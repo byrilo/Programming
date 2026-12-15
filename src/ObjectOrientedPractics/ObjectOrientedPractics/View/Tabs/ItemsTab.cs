@@ -1,7 +1,6 @@
-﻿using ObjectOrientedPractics.Model.Enums;
+using ObjectOrientedPractics.Model.Enums;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
@@ -22,11 +21,9 @@ namespace ObjectOrientedPractics.View.Tabs
         private List<Item> _items = new();
 
         /// <summary>
-        /// Обёртка над списком <see cref="_items"/>, привязанная к <c>ListBox</c> через DataSource.
-        /// Работает с тем же списком, поэтому добавлять и удалять товары нужно через неё:
-        /// тогда <c>ListBox</c> узнаёт об изменениях и сам обновляется.
+        /// Показывает, что список или поля заполняются программно.
         /// </summary>
-        private BindingList<Item> _bindingItems;
+        private bool _isUpdatingView;
 
         /// <summary>
         /// Возвращает и задаёт список товаров, отображаемых на вкладке.
@@ -37,8 +34,7 @@ namespace ObjectOrientedPractics.View.Tabs
             set
             {
                 _items = value;
-                _bindingItems = new BindingList<Item>(_items);
-                _itemsListBox.DataSource = _bindingItems;
+                RefreshItems(null);
             }
         }
 
@@ -49,8 +45,10 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             InitializeComponent();
 
-            _bindingItems = new BindingList<Item>(_items);
-            _itemsListBox.DataSource = _bindingItems;
+            _sortComboBox.Items.Add("Name");
+            _sortComboBox.Items.Add("Price ascending");
+            _sortComboBox.Items.Add("Price descending");
+            _sortComboBox.SelectedIndex = 0;
 
             // Заполнение комбобокса категориями товаров.
             foreach (var category in Enum.GetValues(typeof(Category)))
@@ -67,8 +65,8 @@ namespace ObjectOrientedPractics.View.Tabs
         private void _addButton_Click(object sender, EventArgs e)
         {
             var item = new Item("Item", "", 0, Category.Other);
-            _bindingItems.Add(item);
-            _itemsListBox.SelectedIndex = _bindingItems.Count - 1;
+            _items.Add(item);
+            RefreshItems(item);
         }
         /// <summary>
         /// Обрабатывает нажатие кнопки удаления товара
@@ -77,10 +75,14 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _removeButton_Click(object sender, EventArgs e)
         {
-            if (_itemsListBox.SelectedIndex >= 0)
+            if (!_isUpdatingView && _itemsListBox.SelectedItem is Item selectedItem)
             {
-                // Удаляем выбранную строку, даже если данные товаров совпадают.
-                _bindingItems.RemoveAt(_itemsListBox.SelectedIndex);
+                int index = _items.FindIndex(item => ReferenceEquals(item, selectedItem));
+                if (index >= 0)
+                {
+                    _items.RemoveAt(index);
+                    RefreshItems(null);
+                }
             }
         }
         /// <summary>
@@ -90,21 +92,79 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _itemsListBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (_itemsListBox.SelectedItem is Item selectedItem)
+            if (_isUpdatingView)
             {
-                _idTextBox.Text = selectedItem.Id.ToString();
-                _nameTextBox.Text = selectedItem.Name;
-                _descriptionTextBox.Text = selectedItem.Info;
-                _costTextBox.Text = selectedItem.Cost.ToString();
-                _itemsCategoryComboBox.SelectedItem = selectedItem.Category;
+                return;
             }
-            else
+
+            _isUpdatingView = true;
+            try
             {
-                _idTextBox.Clear();
-                _nameTextBox.Clear();
-                _descriptionTextBox.Clear();
-                _costTextBox.Clear();
-                _itemsCategoryComboBox.SelectedIndex = -1;
+                _nameTextBox.BackColor = SystemColors.Window;
+                _descriptionTextBox.BackColor = SystemColors.Window;
+                _costTextBox.BackColor = SystemColors.Window;
+                var item = _itemsListBox.SelectedItem as Item;
+                _idTextBox.Text = item?.Id.ToString() ?? string.Empty;
+                _nameTextBox.Text = item?.Name ?? string.Empty;
+                _descriptionTextBox.Text = item?.Info ?? string.Empty;
+                _costTextBox.Text = item?.Cost.ToString() ?? string.Empty;
+                _itemsCategoryComboBox.SelectedItem = item?.Category;
+            }
+            finally
+            {
+                _isUpdatingView = false;
+            }
+        }
+
+        /// <summary>
+        /// Показывает товары, соответствующие поиску, и восстанавливает выбор по ссылке.
+        /// </summary>
+        private void RefreshItems(Item? selectedItem)
+        {
+            string query = _searchTextBox.Text;
+            var displayedItems = DataTools.Filter(_items,
+                item => item.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
+            Func<List<Item>, List<Item>> orderItems = _sortComboBox.SelectedIndex switch
+            {
+                1 => DataTools.SortByCostAscending,
+                2 => DataTools.SortByCostDescending,
+                _ => DataTools.SortByName
+            };
+
+            displayedItems = DataTools.Sort(displayedItems, orderItems);
+            int index = displayedItems.FindIndex(item => ReferenceEquals(item, selectedItem));
+
+            _isUpdatingView = true;
+            try
+            {
+                _itemsListBox.ClearSelected();
+                _itemsListBox.DataSource = displayedItems;
+                _itemsListBox.SelectedIndex = index;
+            }
+            finally
+            {
+                _isUpdatingView = false;
+            }
+
+            _itemsListBox_SelectedIndexChanged(this, EventArgs.Empty);
+        }
+
+        /// <summary>
+        /// Обновляет список при изменении поиска или порядка сортировки.
+        /// </summary>
+        private void _itemsViewOptions_Changed(object? sender, EventArgs e)
+        {
+            RefreshItems(_itemsListBox.SelectedItem as Item);
+        }
+
+        /// <summary>
+        /// Обновляет список после завершения редактирования названия или цены.
+        /// </summary>
+        private void _itemTextBox_Validated(object? sender, EventArgs e)
+        {
+            if (_itemsListBox.SelectedItem is Item item)
+            {
+                RefreshItems(item);
             }
         }
         /// <summary>
@@ -114,15 +174,12 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _nameTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (_itemsListBox.SelectedItem is Item selectedItem)
+            if (!_isUpdatingView && _itemsListBox.SelectedItem is Item selectedItem)
             {
                 try
                 {
                     selectedItem.Name = _nameTextBox.Text;
                     _nameTextBox.BackColor = SystemColors.Window;
-
-                    // Сообщаем списку, что элемент изменился, чтобы он обновил отображаемое название.
-                    _bindingItems.ResetItem(_itemsListBox.SelectedIndex);
                 }
                 catch (ArgumentException)
                 {
@@ -137,14 +194,14 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _descriptionTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (_itemsListBox.SelectedItem is Item selectedItem)
+            if (!_isUpdatingView && _itemsListBox.SelectedItem is Item selectedItem)
             {
                 try
                 {
                     selectedItem.Info = _descriptionTextBox.Text;
                     _descriptionTextBox.BackColor = SystemColors.Window;
                 }
-                catch (ArgumentException ex)
+                catch (ArgumentException)
                 {
                     _descriptionTextBox.BackColor = Color.Red;
                 }
@@ -157,7 +214,7 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _costTextBox_TextChanged(object sender, EventArgs e)
         {
-            if (_itemsListBox.SelectedItem is Item selectedItem)
+            if (!_isUpdatingView && _itemsListBox.SelectedItem is Item selectedItem)
             {
                 if (double.TryParse(_costTextBox.Text, out double cost))
                 {
@@ -166,7 +223,7 @@ namespace ObjectOrientedPractics.View.Tabs
                         selectedItem.Cost = cost;
                         _costTextBox.BackColor = SystemColors.Window;
                     }
-                    catch (ArgumentOutOfRangeException ex)
+                    catch (ArgumentOutOfRangeException)
                     {
                         _costTextBox.BackColor = Color.Red;
                     }
@@ -185,8 +242,8 @@ namespace ObjectOrientedPractics.View.Tabs
         private void _itemsRandomButton_Click(object sender, EventArgs e)
         {
             var item = ItemFactory.GetRandomItem();
-            _bindingItems.Add(item);
-            _itemsListBox.SelectedIndex = _bindingItems.Count - 1;
+            _items.Add(item);
+            RefreshItems(item);
         }
         /// <summary>
         /// Проверка выбранной категории товара и присвоение её выбранному товару.
@@ -195,7 +252,7 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _itemsCategoryComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (_itemsCategoryComboBox.SelectedItem is Category selectedCategory && _itemsListBox.SelectedItem is Item selectedItem)
+            if (!_isUpdatingView && _itemsCategoryComboBox.SelectedItem is Category selectedCategory && _itemsListBox.SelectedItem is Item selectedItem)
             {
                 selectedItem.Category = selectedCategory;
             }
