@@ -15,6 +15,9 @@ namespace ObjectOrientedPractics.View.Tabs
 
     public partial class ItemsTab : UserControl
     {
+        /// <summary>Возникает при добавлении, удалении или редактировании товара.</summary>
+        public event EventHandler<EventArgs>? ItemsChanged;
+
         /// <summary>
         /// Список товаров.
         /// </summary>
@@ -67,6 +70,7 @@ namespace ObjectOrientedPractics.View.Tabs
             var item = new Item("Item", "", 0, Category.Other);
             _items.Add(item);
             RefreshItems(item);
+            ItemsChanged?.Invoke(this, EventArgs.Empty);
         }
         /// <summary>
         /// Обрабатывает нажатие кнопки удаления товара
@@ -82,6 +86,7 @@ namespace ObjectOrientedPractics.View.Tabs
                 {
                     _items.RemoveAt(index);
                     RefreshItems(null);
+                    ItemsChanged?.Invoke(this, EventArgs.Empty);
                 }
             }
         }
@@ -178,8 +183,13 @@ namespace ObjectOrientedPractics.View.Tabs
             {
                 try
                 {
+                    bool changed = selectedItem.Name != _nameTextBox.Text;
                     selectedItem.Name = _nameTextBox.Text;
                     _nameTextBox.BackColor = SystemColors.Window;
+                    if (changed)
+                    {
+                        ItemsChanged?.Invoke(this, EventArgs.Empty);
+                    }
                 }
                 catch (ArgumentException)
                 {
@@ -198,8 +208,13 @@ namespace ObjectOrientedPractics.View.Tabs
             {
                 try
                 {
+                    bool changed = selectedItem.Info != _descriptionTextBox.Text;
                     selectedItem.Info = _descriptionTextBox.Text;
                     _descriptionTextBox.BackColor = SystemColors.Window;
+                    if (changed)
+                    {
+                        ItemsChanged?.Invoke(this, EventArgs.Empty);
+                    }
                 }
                 catch (ArgumentException)
                 {
@@ -220,8 +235,13 @@ namespace ObjectOrientedPractics.View.Tabs
                 {
                     try
                     {
+                        bool changed = !selectedItem.Cost.Equals(cost);
                         selectedItem.Cost = cost;
                         _costTextBox.BackColor = SystemColors.Window;
+                        if (changed)
+                        {
+                            ItemsChanged?.Invoke(this, EventArgs.Empty);
+                        }
                     }
                     catch (ArgumentOutOfRangeException)
                     {
@@ -244,6 +264,7 @@ namespace ObjectOrientedPractics.View.Tabs
             var item = ItemFactory.GetRandomItem();
             _items.Add(item);
             RefreshItems(item);
+            ItemsChanged?.Invoke(this, EventArgs.Empty);
         }
         /// <summary>
         /// Проверка выбранной категории товара и присвоение её выбранному товару.
@@ -252,9 +273,11 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _itemsCategoryComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (!_isUpdatingView && _itemsCategoryComboBox.SelectedItem is Category selectedCategory && _itemsListBox.SelectedItem is Item selectedItem)
+            if (!_isUpdatingView && _itemsCategoryComboBox.SelectedItem is Category selectedCategory && _itemsListBox.SelectedItem is Item selectedItem
+                && selectedItem.Category != selectedCategory)
             {
                 selectedItem.Category = selectedCategory;
+                ItemsChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
