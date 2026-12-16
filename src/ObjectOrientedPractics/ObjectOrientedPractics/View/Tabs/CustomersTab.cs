@@ -16,6 +16,9 @@ namespace ObjectOrientedPractics.View.Tabs
 {
     public partial class CustomersTab : UserControl
     {
+        /// <summary>Возникает при изменении покупателей или их скидок.</summary>
+        public event EventHandler<EventArgs>? CustomersChanged;
+
         /// <summary>
         /// Список покупателей
         /// </summary>
@@ -27,6 +30,31 @@ namespace ObjectOrientedPractics.View.Tabs
         /// тогда <c>ListBox</c> узнаёт об изменениях и сам обновляется.
         /// </summary>
         private BindingList<Customer> _bindingCustomers;
+
+        /// <summary>Хранит адрес покупателя, выбранного для редактирования.</summary>
+        private Address? _selectedAddress;
+
+        /// <summary>Меняет подписку при выборе другого покупателя.</summary>
+        private void SubscribeToAddress(Address? address)
+        {
+            if (_selectedAddress != null)
+            {
+                _selectedAddress.AddressChanged -= OnAddressChanged;
+            }
+
+            _selectedAddress = address;
+            if (_selectedAddress != null)
+            {
+                _selectedAddress.AddressChanged += OnAddressChanged;
+            }
+        }
+
+        /// <summary>Сообщает об изменении адреса покупателя.</summary>
+        private void OnAddressChanged(object? sender, EventArgs e)
+        {
+            CustomersChanged?.Invoke(this, EventArgs.Empty);
+        }
+
 
         /// <summary>
         /// Возвращает и задаёт список покупателей, отображаемых на вкладке.
@@ -48,6 +76,7 @@ namespace ObjectOrientedPractics.View.Tabs
         public CustomersTab()
         {
             InitializeComponent();
+            Disposed += (_, _) => SubscribeToAddress(null);
 
             _bindingCustomers = new BindingList<Customer>(_customers);
             _customersListBox.DataSource = _bindingCustomers;
@@ -59,6 +88,7 @@ namespace ObjectOrientedPractics.View.Tabs
         /// <param name="e">Данные события</param>
         private void _customersListBox_SelectedIndexChanged(object sender, EventArgs e)
         {
+            SubscribeToAddress((_customersListBox.SelectedItem as Customer)?.Address);
             if (_customersListBox.SelectedItem is Customer selectedCustomer)
             {
                 _customersIdTextBox.Text = selectedCustomer.Id.ToString();
@@ -98,6 +128,7 @@ namespace ObjectOrientedPractics.View.Tabs
             var customer = new Customer("Full Name", new Address());
             _bindingCustomers.Add(customer);
             _customersListBox.SelectedItem = customer;
+            CustomersChanged?.Invoke(this, EventArgs.Empty);
         }
         /// <summary>
         /// Обрабатывает нажатие кнопки удаления покупателя
@@ -109,6 +140,7 @@ namespace ObjectOrientedPractics.View.Tabs
             if (_customersListBox.SelectedItem is Customer selectedCustomer)
             {
                 _bindingCustomers.Remove(selectedCustomer);
+                CustomersChanged?.Invoke(this, EventArgs.Empty);
             }
         }
         /// <summary>
@@ -122,11 +154,16 @@ namespace ObjectOrientedPractics.View.Tabs
             {
                 try
                 {
+                    bool changed = selectedCustomer.Fullname != _customersFullNameTextBox.Text;
                     selectedCustomer.Fullname = _customersFullNameTextBox.Text;
                     _customersFullNameTextBox.BackColor = SystemColors.Window;
 
                     // Сообщаем списку, что элемент изменился, чтобы он обновил отображаемое имя.
                     _bindingCustomers.ResetItem(_customersListBox.SelectedIndex);
+                    if (changed)
+                    {
+                        CustomersChanged?.Invoke(this, EventArgs.Empty);
+                    }
                 }
                 catch (ArgumentException)
                 {
@@ -144,7 +181,14 @@ namespace ObjectOrientedPractics.View.Tabs
             var customer = CustomerFactory.GetRandomCustomer();
             _bindingCustomers.Add(customer);
             _customersListBox.SelectedItem = customer;
+            CustomersChanged?.Invoke(this, EventArgs.Empty);
         }
+        /// <summary>Обновляет скидки после оформления заказа.</summary>
+        public void RefreshData()
+        {
+            UpdateDiscounts();
+        }
+
         /// <summary>Показывает скидки выбранного покупателя.</summary>
         private void UpdateDiscounts()
         {
@@ -187,6 +231,7 @@ namespace ObjectOrientedPractics.View.Tabs
                 customer.Discounts.Add(discount);
                 UpdateDiscounts();
                 _discountsListBox.SelectedItem = discount;
+                CustomersChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -208,6 +253,7 @@ namespace ObjectOrientedPractics.View.Tabs
             {
                 customer.Discounts.Remove(discount);
                 UpdateDiscounts();
+                CustomersChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }

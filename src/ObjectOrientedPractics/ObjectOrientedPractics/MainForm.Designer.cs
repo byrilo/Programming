@@ -57,7 +57,6 @@
             elem.SelectedIndex = 0;
             elem.Size = new Size(1112, 756);
             elem.TabIndex = 0;
-            elem.SelectedIndexChanged += _tabControl_SelectedIndexChanged;
             // 
             // _itemsTabPage
             // 
