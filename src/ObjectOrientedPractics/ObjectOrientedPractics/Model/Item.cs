@@ -13,6 +13,15 @@ namespace ObjectOrientedPractics.Model
     /// </summary>
     public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
     {
+        /// <summary>Возникает при изменении названия товара.</summary>
+        public event EventHandler<EventArgs>? NameChanged;
+
+        /// <summary>Возникает при изменении цены товара.</summary>
+        public event EventHandler<EventArgs>? CostChanged;
+
+        /// <summary>Возникает при изменении описания товара.</summary>
+        public event EventHandler<EventArgs>? InfoChanged;
+
         /// <summary>
         /// Уникальный идентификатор товара.
         /// </summary>
@@ -53,7 +62,13 @@ namespace ObjectOrientedPractics.Model
                 {
                     throw new ArgumentOutOfRangeException(nameof(value), "Стоимость должна быть от 0 до 100000.");
                 }
+                if (_cost.Equals(value))
+                {
+                    return;
+                }
+
                 _cost = value;
+                CostChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -66,7 +81,13 @@ namespace ObjectOrientedPractics.Model
             set
             {
                 ValueValidator.AssertStringOnLength(value, 200, nameof(Name));
+                if (_name == value)
+                {
+                    return;
+                }
+
                 _name = value;
+                NameChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -79,7 +100,13 @@ namespace ObjectOrientedPractics.Model
             set
             {
                 ValueValidator.AssertStringOnLength(value, 1000, nameof(Info));
+                if (_info == value)
+                {
+                    return;
+                }
+
                 _info = value;
+                InfoChanged?.Invoke(this, EventArgs.Empty);
             }
         }
         /// <summary>
