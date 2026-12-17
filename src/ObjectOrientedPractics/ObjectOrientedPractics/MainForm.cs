@@ -22,24 +22,23 @@ namespace ObjectOrientedPractics
             cartsTab1.Items = _store.Items;
             cartsTab1.Customers = _store.Customers;
             _ordersTab.Customers = _store.Customers;
+            _itemsTab.ItemsChanged += OnStoreDataChanged;
+            customersTab1.CustomersChanged += OnStoreDataChanged;
+            cartsTab1.OrderCreated += OnOrderCreated;
         }
 
-        /// <summary>
-        /// Обрабатывает переключение вкладок: при переходе на вкладку корзин обновляет её данные,
-        /// так как товары и покупатели могли измениться на других вкладках.
-        /// </summary>
-        /// <param name="sender">Источник события</param>
-        /// <param name="e">Данные события</param>
-        private void _tabControl_SelectedIndexChanged(object sender, EventArgs e)
+        /// <summary>Обновляет корзины и заказы при изменении товаров или покупателей.</summary>
+        private void OnStoreDataChanged(object? sender, EventArgs e)
         {
-            if (elem.SelectedTab == Cart)
-            {
-                cartsTab1.RefreshData();
-            }
-            else if (elem.SelectedTab == _ordersTabPage)
-            {
-                _ordersTab.RefreshData();
-            }
+            cartsTab1.RefreshData();
+            _ordersTab.RefreshData();
+        }
+
+        /// <summary>Показывает новый заказ и обновляет бонусы покупателя.</summary>
+        private void OnOrderCreated(object? sender, EventArgs e)
+        {
+            _ordersTab.RefreshData();
+            customersTab1.RefreshData();
         }
     }
 }

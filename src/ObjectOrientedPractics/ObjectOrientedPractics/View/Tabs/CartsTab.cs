@@ -8,6 +8,9 @@ namespace ObjectOrientedPractics.View.Tabs
     /// </summary>
     public partial class CartsTab : UserControl
     {
+        /// <summary>Возникает после оформления заказа.</summary>
+        public event EventHandler<EventArgs>? OrderCreated;
+
         /// <summary>
         /// Список товаров.
         /// </summary>
@@ -182,6 +185,7 @@ namespace ObjectOrientedPractics.View.Tabs
                 CurrentCustomer.Cart.Items.Clear();
                 UpdateDiscounts();
                 UpdateCart();
+                OrderCreated?.Invoke(this, EventArgs.Empty);
             }
         }
 

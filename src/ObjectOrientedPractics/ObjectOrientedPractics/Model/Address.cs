@@ -9,6 +9,9 @@ namespace ObjectOrientedPractics.Model
 {
     public class Address : ICloneable, IEquatable<Address>
     {
+        /// <summary>Возникает при изменении любого поля адреса.</summary>
+        public event EventHandler<EventArgs>? AddressChanged;
+
         /// <summary>
         /// Индекс получателя.
         /// </summary>
@@ -46,7 +49,13 @@ namespace ObjectOrientedPractics.Model
                 {
                     throw new ArgumentOutOfRangeException(nameof(value), "Индекс должен быть шестизначным числом.");
                 }
+                if (_index == value)
+                {
+                    return;
+                }
+
                 _index = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -59,7 +68,13 @@ namespace ObjectOrientedPractics.Model
             set
             {
                 ValueValidator.AssertStringOnLength(value, 50, nameof(Country));
+                if (_country == value)
+                {
+                    return;
+                }
+
                 _country = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -72,7 +87,13 @@ namespace ObjectOrientedPractics.Model
             set
             {
                 ValueValidator.AssertStringOnLength(value, 50, nameof(City));
+                if (_city == value)
+                {
+                    return;
+                }
+
                 _city = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -85,7 +106,13 @@ namespace ObjectOrientedPractics.Model
             set
             {
                 ValueValidator.AssertStringOnLength(value, 100, nameof(Street));
+                if (_street == value)
+                {
+                    return;
+                }
+
                 _street = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -98,7 +125,13 @@ namespace ObjectOrientedPractics.Model
             set
             {
                 ValueValidator.AssertStringOnLength(value, 10, nameof(Building));
+                if (_building == value)
+                {
+                    return;
+                }
+
                 _building = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -111,7 +144,13 @@ namespace ObjectOrientedPractics.Model
             set
             {
                 ValueValidator.AssertStringOnLength(value, 10, nameof(Apartment));
+                if (_apartment == value)
+                {
+                    return;
+                }
+
                 _apartment = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
         /// <summary>
@@ -145,7 +184,10 @@ namespace ObjectOrientedPractics.Model
         /// <returns>Копия адреса.</returns>
         public object Clone()
         {
-            return MemberwiseClone();
+            // Подписчики исходного адреса не должны получать события копии.
+            var copy = (Address)MemberwiseClone();
+            copy.AddressChanged = null;
+            return copy;
         }
 
         /// <summary>
